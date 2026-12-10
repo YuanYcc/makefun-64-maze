@@ -1,9 +1,9 @@
 import os
 
 
-def shortest(rows, r, c):
-    # Flatten with a wall border: neighbours are +-1 and +-width,
-    # so the BFS below needs no bounds checks at all.
+def bfs_steps(rows, r, c):
+    # Wall-pad and flatten: with a '#' border, neighbours are just
+    # +-1 and +-width, so BFS never checks bounds.
     w = c + 2
     grid = bytearray(b"#" * w)
     start = goal = -1
@@ -29,7 +29,7 @@ def shortest(rows, r, c):
         head += 1
         du = dist[u] + 1
         for v in (u - 1, u + 1, u - w, u + w):
-            if grid[v] != 35 and dist[v] < 0:  # 35 is '#'
+            if grid[v] != 35 and dist[v] < 0:
                 if v == goal:
                     return du
                 dist[v] = du
@@ -40,14 +40,14 @@ def shortest(rows, r, c):
 def solve(data: bytes) -> str:
     lines = data.split(b"\n")
     t = int(lines[0])
-    out = []
+    answers = []
     i = 1
     for _ in range(t):
         r, c = map(int, lines[i].split())
         i += 1
-        out.append(str(shortest(lines[i:i + r], r, c)))
+        answers.append(str(bfs_steps(lines[i:i + r], r, c)))
         i += r
-    return "\n".join(out) + "\n"
+    return "\n".join(answers) + "\n"
 
 
 def main():
@@ -57,9 +57,9 @@ def main():
     for name in os.listdir(in_dir):
         if name.endswith(".in"):
             with open(os.path.join(in_dir, name), "rb") as fh:
-                result = solve(fh.read())
+                text = solve(fh.read())
             with open(os.path.join(out_dir, name[:-3] + ".out"), "w") as fh:
-                fh.write(result)
+                fh.write(text)
 
 
 if __name__ == "__main__":
