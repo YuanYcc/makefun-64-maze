@@ -1,6 +1,6 @@
-# 64-Maze Blitz
+# 64 Maze Blitz
 
-Flat wall-padded grid BFS, no bounds checks, fewest steps per maze.
+Fast flat-grid BFS maze solver in Python. Resubmission without compiled bytecode.
 
 Run: `node main.ts` — writes the entry line to `/output/entry.txt`.
 
