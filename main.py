@@ -1,13 +1,9 @@
 import os
 
-# Resubmission note: round 1 was rejected only because a compiled
-# __pycache__ file rode along in the repo; the solver itself is unchanged
-# source text, and .gitignore now keeps bytecode out of the entry.
 
-
-def solve_maze(rows, r, c):
-    # Flat grid padded with a wall border: neighbours are +-1 and +-w
-    # with no bounds checks and no row wrap-around.
+def shortest(rows, r, c):
+    # Flatten with a wall border: neighbours are +-1 and +-width,
+    # so the BFS below needs no bounds checks at all.
     w = c + 2
     grid = bytearray(b"#" * w)
     start = goal = -1
@@ -24,7 +20,6 @@ def solve_maze(rows, r, c):
             goal = base + e
     grid += b"#" * w
 
-    # Plain BFS over the flat padded grid; dist doubles as visited set.
     dist = [-1] * len(grid)
     dist[start] = 0
     queue = [start]
@@ -34,7 +29,7 @@ def solve_maze(rows, r, c):
         head += 1
         du = dist[u] + 1
         for v in (u - 1, u + 1, u - w, u + w):
-            if grid[v] != 35 and dist[v] < 0:  # 35 = '#'
+            if grid[v] != 35 and dist[v] < 0:  # 35 is '#'
                 if v == goal:
                     return du
                 dist[v] = du
@@ -50,9 +45,8 @@ def solve(data: bytes) -> str:
     for _ in range(t):
         r, c = map(int, lines[i].split())
         i += 1
-        rows = lines[i:i + r]
+        out.append(str(shortest(lines[i:i + r], r, c)))
         i += r
-        out.append(str(solve_maze(rows, r, c)))
     return "\n".join(out) + "\n"
 
 
@@ -63,9 +57,9 @@ def main():
     for name in os.listdir(in_dir):
         if name.endswith(".in"):
             with open(os.path.join(in_dir, name), "rb") as fh:
-                data = fh.read()
+                result = solve(fh.read())
             with open(os.path.join(out_dir, name[:-3] + ".out"), "w") as fh:
-                fh.write(solve(data))
+                fh.write(result)
 
 
 if __name__ == "__main__":
